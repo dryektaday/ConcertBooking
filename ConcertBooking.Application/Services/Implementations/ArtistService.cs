@@ -1,0 +1,58 @@
+﻿using ConcertBooking.Application.Common;
+using ConcertBooking.Application.Services.Interfaces;
+using ConcertBooking.Domain.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ConcertBooking.Application.Services.Implementations
+{
+    public class ArtistServicecs : IArtistService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public ArtistServicecs(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task DeleteArtist(Artist artist)
+        {
+            ArgumentNullException.ThrowIfNull(artist);
+            await _unitOfWork.ArtistRepository.DeleteAsync(artist);
+            _unitOfWork.Save();
+        }
+
+        public IEnumerable<Artist> GetAllArtistsAsync()
+        {
+            return _unitOfWork.ArtistRepository.GetAll();
+        }
+
+        public Artist GetArtist(int id)
+        {
+            var artis = _unitOfWork.ArtistRepository.GetById(id);
+            if (artis == null)
+            {
+                throw new Exception("Null Artist");
+            }
+            return artis;
+        }
+
+        public async Task SaveArtist(Artist artist)
+        {
+            ArgumentNullException.ThrowIfNull(artist);
+            await _unitOfWork.ArtistRepository.AddAsync(artist);
+            _unitOfWork.Save();
+
+        }
+
+        public void UpdateArtist(Artist artist)
+        {
+            ArgumentNullException.ThrowIfNull(artist);
+            _unitOfWork.ArtistRepository.UpdateArtist(artist);
+            _unitOfWork.Save();
+        }
+    }
+}
